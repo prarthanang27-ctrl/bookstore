@@ -1,0 +1,661 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Book Nook — Final</title>
+<style>
+  /* ================ Base ================ */
+  :root{ --violet1:#b39ddb; --violet2:#d1c4e9; --accent:#7c3aed; }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial;background:linear-gradient(135deg,#f3e8ff,#e9d5ff);color:#0f172a}
+  a{color:inherit}
+  .container{max-width:1100px;margin:18px auto;padding:0 18px 80px}
+
+  /* ================ Header ================ */
+  header{display:flex;justify-content:space-between;align-items:center;padding:12px 18px;background:linear-gradient(90deg,var(--violet1),var(--violet2));color:#fff;position:sticky;top:0;z-index:120;border-radius:0 0 12px 12px}
+  .brand{display:flex;gap:12px;align-items:center}
+  .logo-surface{width:48px;height:48px;border-radius:10px;background:linear-gradient(135deg,#ffecd2,#fcb69f);display:flex;align-items:center;justify-content:center}
+  h1{font-size:18px;margin:0}
+  .subtitle{font-size:12px;color:rgba(255,255,255,0.9)}
+  nav{display:flex;gap:10px;align-items:center}
+  nav .btn{background:#fff;color:#5e35b1;padding:8px 12px;border-radius:10px;border:0;font-weight:700;cursor:pointer}
+  nav .btn:hover{transform:translateY(-1px)}
+  /* small responsive */
+  @media(max-width:640px){ nav .btn{padding:6px 8px;font-size:13px} .logo-surface{width:40px;height:40px} }
+
+  /* ================ Hero ================ */
+  .hero{background:rgba(255,255,255,0.62);padding:18px;border-radius:12px;display:flex;justify-content:space-between;gap:12px;align-items:center}
+  .hero-title{font-size:20px;margin:0;color:#3b0764}
+  .btn{padding:8px 12px;border-radius:10px;border:0;cursor:pointer;font-weight:700}
+  .btn-primary{background:var(--accent);color:white}
+  .btn-ghost{background:transparent;border:1px solid rgba(15,23,42,0.06)}
+
+  /* ================ Controls ================ */
+  .controls{display:flex;gap:10px;margin-top:14px;align-items:center;flex-wrap:wrap}
+  .controls input{flex:1;padding:10px;border-radius:12px;border:1px solid #e6edf3;min-width:200px}
+  .controls select{padding:10px;border-radius:12px;border:1px solid #e6edf3}
+  .controls .btn{padding:8px 12px}
+
+  /* ================ Grid & Cards ================ */
+  .books-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;margin-top:18px}
+  .book-card{border-radius:12px;padding:12px;box-shadow:0 10px 26px rgba(15,23,42,0.06);transition:transform .18s;position:relative;overflow:hidden;background:white}
+  .book-card:hover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(15,23,42,0.08)}
+  .book-img{height:160px;border-radius:8px;overflow:hidden;background:linear-gradient(180deg,#fff,#f8fafc);display:flex;align-items:center;justify-content:center}
+  .book-card h3{margin:10px 0 6px;font-size:16px}
+  .book-meta{color:#475569;font-size:13px;margin-bottom:8px}
+  .price-row{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+  .category-tag{display:inline-block;padding:6px 10px;border-radius:999px;font-weight:700;font-size:12px;background:rgba(255,255,255,0.6);border:1px solid rgba(0,0,0,0.04)}
+  .icon-heart{border:0;background:transparent;font-size:18px;cursor:pointer}
+
+  /* soft category tints */
+  .book-card.Fiction{background:linear-gradient(180deg,#fff,#fff6f7)}
+  .book-card.Classic{background:linear-gradient(180deg,#fff,#fffeef)}
+  .book-card.Self-help{background:linear-gradient(180deg,#fff,#f7fff9)}
+  .book-card.Programming{background:linear-gradient(180deg,#fff,#f3f8ff)}
+  .book-card.Philosophy{background:linear-gradient(180deg,#fff,#f8f6ff)}
+  .book-card.Business{background:linear-gradient(180deg,#fff,#fff7f0)}
+
+  /* highlight animation */
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(124,58,237,0.18);transform:translateY(-3px)}70%{box-shadow:0 0 0 18px rgba(124,58,237,0);transform:translateY(0)}100%{box-shadow:0 0 0 0 rgba(124,58,237,0);transform:translateY(0)}}
+  .highlight{animation:pulse 900ms ease-out}
+
+  /* ================ Modals ================ */
+  .modal{position:fixed;right:18px;top:86px;width:360px;background:white;border-radius:12px;padding:12px;box-shadow:0 18px 40px rgba(2,6,23,0.18);z-index:220;display:none}
+  .modal.show{display:block}
+  .btn-small{padding:6px 10px;border-radius:8px;border:0;background:#6d28d9;color:#fff;cursor:pointer}
+
+  /* Admin modal uses center overlay */
+  .modal-center{left:50%;transform:translateX(-50%);right:auto;top:16%}
+
+  /* Quote, music */
+  #qod{margin-top:12px;padding:10px 12px;border-radius:10px;background:linear-gradient(135deg,#fff9f2,#f7fbff);box-shadow:0 6px 18px rgba(15,23,42,0.04);font-style:italic}
+  #qod .source{display:block;text-align:right;font-weight:700;margin-top:6px;color:#334155;font-style:normal}
+
+  /* Splash */
+  #splash{position:fixed;top:0;left:0;width:100%;height:100%;background:linear-gradient(135deg,#d8b4fe,#f5d0fe);display:flex;justify-content:center;align-items:center;flex-direction:column;z-index:3000;transition:opacity .8s,visibility .8s}
+  .splash-logo{font-size:80px;animation:bounce 1.5s infinite}
+  .splash-text{font-family:'Georgia',serif;font-size:28px;margin-top:10px;color:#2e1065;letter-spacing:2px}
+  @keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+
+  /* ================ Dark Mode Styles ================ */
+  body.dark {
+    background: linear-gradient(135deg,#0f1724,#1f2330);
+    color: #e6eef8;
+  }
+  body.dark header {
+    background: linear-gradient(90deg,#2e2e44,#232633);
+    color: #fff;
+  }
+  body.dark .book-card {
+    background: rgba(255,255,255,0.04) !important;
+    border: 1px solid rgba(255,255,255,0.06);
+    color: #e6eef8;
+  }
+  body.dark .book-card h3, body.dark .book-meta, body.dark .price-row { color: #e6eef8; }
+  body.dark .modal { background: #1f2230; color: #e6eef8; border: 1px solid rgba(255,255,255,0.03); }
+
+  /* Small screens */
+  @media(max-width:720px){.books-grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}.hero{flex-direction:column;align-items:flex-start}}
+</style>
+</head>
+<body>
+
+<!-- Splash -->
+<div id="splash">
+  <div class="splash-content">
+    <div class="splash-logo">📚</div>
+    <h1 class="splash-text">Book Nook</h1>
+  </div>
+</div>
+
+<header>
+  <div class="brand" style="gap:10px;align-items:center">
+    <div class="logo-surface" aria-hidden="true" style="width:48px;height:48px">
+      <svg viewBox="0 0 64 64" width="40" height="40" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <rect x="6" y="10" width="52" height="12" rx="3" fill="#fff"/>
+        <rect x="6" y="26" width="52" height="12" rx="3" fill="#fff"/>
+        <rect x="6" y="42" width="52" height="12" rx="3" fill="#fff"/>
+        <path d="M44 22c0 4-4 6-8 10-4-4-8-6-8-10 0-4 4-6 8-2 4-4 8-2 8 2z" fill="#ef4444"/>
+      </svg>
+    </div>
+    <div>
+      <h1 style="margin:0;color:white;font-size:18px">Book Nook</h1>
+      <div class="subtitle">For cozy readers</div>
+    </div>
+  </div>
+
+  <nav>
+    <button id="homeBtn" class="btn">Home</button>
+    <button id="wishlistBtn" class="btn">❤️ Wishlist</button>
+    <button id="cartBtn" class="btn">🛒 Cart</button>
+    <button id="adminBtn" class="btn">⚙️ Admin</button>
+    <!-- Dark Mode button (place is important) -->
+    <button id="darkModeBtn" class="btn">🌙 Dark Mode</button>
+  </nav>
+</header>
+
+<div class="container">
+
+  <section class="hero" id="hero">
+    <div class="hero-left">
+      <h2 class="hero-title">A cozy place for every reader</h2>
+      <p>Discover classics, self-help, programming guides and more — curated for book addicts.</p>
+      <div style="margin-top:10px">
+        <button class="btn btn-primary" id="hero-browse">Browse Books</button>
+        <button class="btn" id="hero-surprise">Surprise Me</button>
+      </div>
+    </div>
+
+    <div style="width:260px;display:flex;flex-direction:column;gap:8px;align-items:flex-end">
+      <div style="background:linear-gradient(135deg,#fff8f0,#eef2ff);padding:10px;border-radius:12px;width:100%;text-align:center;">
+        <strong>New Arrival</strong>
+        <div style="font-size:13px;color:#334155">Clean Code — Robert C. Martin</div>
+      </div>
+      <div style="background:linear-gradient(135deg,#fff1f2,#fff7ed);padding:10px;border-radius:12px;width:100%;text-align:center;">
+        <strong>Top Pick</strong>
+        <div style="font-size:13px;color:#334155">The Alchemist — Paulo Coelho</div>
+      </div>
+
+      <div id="extras" style="width:100%;text-align:right">
+        <div id="qod" style="margin-top:6px;padding:10px 12px;border-radius:10px;">
+          <div id="qod-text">"So many books, so little time."</div>
+          <div class="source" id="qod-source">— Frank Zappa</div>
+
+          <div id="music-control" style="display:flex;gap:8px;align-items:center;justify-content:flex-end;margin-top:10px">
+            <button id="music-toggle" style="padding:8px 10px;border-radius:8px;border:0;background:#7c3aed;color:white;font-weight:700;cursor:pointer">🎵 Play Music</button>
+            <small style="align-self:center;color:#334155">Reading vibes</small>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Controls -->
+  <div class="controls" style="margin-top:18px">
+    <input id="searchInput" type="text" placeholder="Search by title or author..." />
+    <select id="categorySelect" style="min-width:160px">
+      <option value="all">All categories</option>
+      <option>Fiction</option><option>Classic</option><option>Self-help</option><option>Programming</option><option>Philosophy</option><option>Business</option>
+    </select>
+    <select id="sortSelect" style="min-width:160px">
+      <option value="default">Sort</option>
+      <option value="price-asc">Price: Low → High</option>
+      <option value="price-desc">Price: High → Low</option>
+    </select>
+    <button id="clearFilters" class="btn">Clear</button>
+  </div>
+
+  <!-- Books -->
+  <main>
+    <div class="books-grid" id="booksGrid" aria-live="polite"></div>
+  </main>
+
+</div>
+
+<!-- CART modal -->
+<div class="modal" id="cart-modal" aria-hidden="true">
+  <h4>Your Cart</h4>
+  <div id="cart-items">No items</div>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px">
+    <div id="cart-total">Total: ₹0.00</div>
+    <button class="btn-small" id="close-cart">Close</button>
+  </div>
+</div>
+
+<!-- WISHLIST modal -->
+<div class="modal" id="wishlist-modal" aria-hidden="true">
+  <h4>Your Wishlist</h4>
+  <div id="wishlist-items">No items</div>
+  <div style="text-align:right;margin-top:10px">
+    <button class="btn-small" id="close-wishlist">Close</button>
+  </div>
+</div>
+
+<!-- ADMIN modal (centered) -->
+<div class="modal modal-center" id="admin-modal" aria-hidden="true" style="width:760px;right:auto;left:50%;transform:translateX(-50%);top:8%">
+  <h4>Admin — Manage Books</h4>
+
+  <div style="display:flex;gap:12px;margin-top:8px;align-items:flex-start">
+    <form id="admin-form" style="flex:1;background:#fff;padding:12px;border-radius:10px;box-shadow:0 6px 18px rgba(2,6,23,0.06)">
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <input id="book-title" placeholder="Title" required style="flex:1;padding:10px;border-radius:8px;border:1px solid #e6edf3"/>
+        <input id="book-author" placeholder="Author" required style="flex:1;padding:10px;border-radius:8px;border:1px solid #e6edf3"/>
+        <input id="book-price" placeholder="Price (e.g., 249)" required type="number" step="0.01" style="width:120px;padding:10px;border-radius:8px;border:1px solid #e6edf3"/>
+        <input id="book-image" placeholder="Image URL (optional)" style="flex:1;padding:10px;border-radius:8px;border:1px solid #e6edf3"/>
+        <select id="book-category" required style="padding:10px;border-radius:8px;border:1px solid #e6edf3;width:160px">
+          <option>Fiction</option><option>Self-help</option><option>Classic</option><option>Programming</option><option>Philosophy</option><option>Business</option>
+        </select>
+      </div>
+      <div style="margin-top:10px;display:flex;gap:8px;justify-content:flex-end">
+        <button class="btn btn-primary" type="submit">Add Book</button>
+        <button class="btn btn-ghost" type="button" id="admin-close">Close</button>
+      </div>
+    </form>
+
+    <div style="flex:1;max-height:420px;overflow:auto;background:#fff;padding:12px;border-radius:10px;box-shadow:0 6px 18px rgba(2,6,23,0.06)">
+      <strong>Existing books</strong>
+      <div id="admin-book-list" style="margin-top:8px"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ================= Storage keys ================= */
+const LS_BOOKS = 'bn_books_v1';
+const LS_CART = 'bn_cart_v1';
+const LS_WISH = 'bn_wish_v1';
+const LS_THEME = 'bn_theme_v1';
+const LS_MUSIC = 'bn_music_playing_v1';
+
+/* ================= Default demo books (32) ================= */
+const demoBooks = [
+  { id:"1", title:"The Alchemist", author:"Paulo Coelho", price:299, category:"Fiction" },
+  { id:"2", title:"Atomic Habits", author:"James Clear", price:399, category:"Self-help" },
+  { id:"3", title:"Pride and Prejudice", author:"Jane Austen", price:199, category:"Classic" },
+  { id:"4", title:"To Kill a Mockingbird", author:"Harper Lee", price:249, category:"Classic" },
+  { id:"5", title:"1984", author:"George Orwell", price:349, category:"Classic" },
+  { id:"6", title:"Rich Dad Poor Dad", author:"Robert Kiyosaki", price:299, category:"Business" },
+  { id:"7", title:"The Power of Now", author:"Eckhart Tolle", price:269, category:"Philosophy" },
+  { id:"8", title:"Deep Work", author:"Cal Newport", price:359, category:"Self-help" },
+  { id:"9", title:"The Pragmatic Programmer", author:"Andrew Hunt", price:459, category:"Programming" },
+  { id:"10", title:"Clean Code", author:"Robert C. Martin", price:499, category:"Programming" },
+  { id:"11", title:"The Great Gatsby", author:"F. Scott Fitzgerald", price:199, category:"Classic" },
+  { id:"12", title:"The 7 Habits of Highly Effective People", author:"Stephen Covey", price:399, category:"Self-help" },
+  { id:"13", title:"Think and Grow Rich", author:"Napoleon Hill", price:299, category:"Business" },
+  { id:"14", title:"Sapiens", author:"Yuval Noah Harari", price:449, category:"Philosophy" },
+  { id:"15", title:"Educated", author:"Tara Westover", price:359, category:"Fiction" },
+  { id:"16", title:"Brave New World", author:"Aldous Huxley", price:279, category:"Classic" },
+  { id:"17", title:"The Lean Startup", author:"Eric Ries", price:399, category:"Business" },
+  { id:"18", title:"Cracking the Coding Interview", author:"Gayle Laakmann McDowell", price:599, category:"Programming" },
+  { id:"19", title:"Meditations", author:"Marcus Aurelius", price:199, category:"Philosophy" },
+  { id:"20", title:"Man’s Search for Meaning", author:"Viktor Frankl", price:249, category:"Philosophy" },
+  { id:"21", title:"The Catcher in the Rye", author:"J.D. Salinger", price:239, category:"Classic" },
+  { id:"22", title:"The Subtle Art of Not Giving a F*ck", author:"Mark Manson", price:349, category:"Self-help" },
+  { id:"23", title:"Zero to One", author:"Peter Thiel", price:399, category:"Business" },
+  { id:"24", title:"Start With Why", author:"Simon Sinek", price:369, category:"Business" },
+  { id:"25", title:"The Design of Everyday Things", author:"Don Norman", price:429, category:"Programming" },
+  { id:"26", title:"You Don’t Know JS", author:"Kyle Simpson", price:359, category:"Programming" },
+  { id:"27", title:"The Art of War", author:"Sun Tzu", price:189, category:"Philosophy" },
+  { id:"28", title:"War and Peace", author:"Leo Tolstoy", price:599, category:"Classic" },
+  { id:"29", title:"Les Misérables", author:"Victor Hugo", price:549, category:"Classic" },
+  { id:"30", title:"The Monk Who Sold His Ferrari", author:"Robin Sharma", price:329, category:"Self-help" },
+  { id:"31", title:"Ikigai", author:"Héctor García & Francesc Miralles", price:279, category:"Self-help" },
+  { id:"32", title:"The Intelligent Investor", author:"Benjamin Graham", price:499, category:"Business" }
+];
+
+/* ================= Storage helpers ================= */
+function readBooksFromStorage(){
+  try{
+    const raw = localStorage.getItem(LS_BOOKS);
+    if(!raw){ localStorage.setItem(LS_BOOKS, JSON.stringify(demoBooks)); return JSON.parse(JSON.stringify(demoBooks)); }
+    return JSON.parse(raw);
+  }catch(e){
+    localStorage.removeItem(LS_BOOKS); localStorage.setItem(LS_BOOKS, JSON.stringify(demoBooks)); return JSON.parse(JSON.stringify(demoBooks));
+  }
+}
+function saveBooksToStorage(arr){ localStorage.setItem(LS_BOOKS, JSON.stringify(arr)); }
+
+function readCart(){ try{ return JSON.parse(localStorage.getItem(LS_CART) || '[]'); }catch(e){ localStorage.removeItem(LS_CART); return []; } }
+function saveCart(a){ localStorage.setItem(LS_CART, JSON.stringify(a)); }
+function readWish(){ try{ return JSON.parse(localStorage.getItem(LS_WISH) || '[]'); }catch(e){ localStorage.removeItem(LS_WISH); return []; } }
+function saveWish(a){ localStorage.setItem(LS_WISH, JSON.stringify(a)); }
+
+/* ================= State ================= */
+let books = readBooksFromStorage();
+let cart = readCart();
+
+/* ================= DOM refs ================= */
+const booksGrid = document.getElementById('booksGrid');
+const searchInput = document.getElementById('searchInput');
+const categorySelect = document.getElementById('categorySelect');
+const sortSelect = document.getElementById('sortSelect');
+const clearFiltersBtn = document.getElementById('clearFilters');
+const darkModeBtn = document.getElementById('darkModeBtn');
+
+/* ================= Utilities ================= */
+function formatCurrency(v){ return '₹' + Number(v).toFixed(2); }
+function escapeHtml(text){ return String(text).replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+function scrollToCard(id){ const card = document.querySelector(`.book-card[data-id="${id}"]`); if(card){ card.scrollIntoView({behavior:'smooth',block:'center'}); card.classList.add('highlight'); setTimeout(()=>card.classList.remove('highlight'),1200); } }
+
+/* ================= Quote of the Day ================= */
+(function initQOD(){
+  const quotes = [
+    {text:"A room without books is like a body without a soul.", source:"Cicero"},
+    {text:"So many books, so little time.", source:"Frank Zappa"},
+    {text:"There is no friend as loyal as a book.", source:"Ernest Hemingway"},
+    {text:"Books are a uniquely portable magic.", source:"Stephen King"},
+    {text:"Reading is dreaming with open eyes.", source:"Unknown"}
+  ];
+  const today = new Date().toISOString().slice(0,10);
+  const storedDate = localStorage.getItem('bn_qod_date');
+  const storedIdx = Number(localStorage.getItem('bn_qod_index') || 0);
+  if(storedDate !== today){
+    const idx = Math.floor(Math.random()*quotes.length);
+    localStorage.setItem('bn_qod_date', today);
+    localStorage.setItem('bn_qod_index', String(idx));
+    document.getElementById('qod-text').textContent = `"${quotes[idx].text}"`;
+    document.getElementById('qod-source').textContent = `— ${quotes[idx].source}`;
+  } else {
+    const idx = storedIdx % quotes.length;
+    document.getElementById('qod-text').textContent = `"${quotes[idx].text}"`;
+    document.getElementById('qod-source').textContent = `— ${quotes[idx].source}`;
+  }
+})();
+
+/* ================= Music control ================= */
+(function musicControl(){
+  const MUSIC_KEY = LS_MUSIC;
+  let musicBtn = document.getElementById('music-toggle');
+  const bgAudio = document.createElement('audio');
+  bgAudio.id = 'bn_bg_audio';
+  bgAudio.src = "https://cdn.pixabay.com/download/audio/2022/03/15/audio_3c3e9f8b38.mp3?filename=relaxing-background-music-10816.mp3";
+  bgAudio.loop = true; bgAudio.preload = 'auto'; bgAudio.style.display='none';
+  document.body.appendChild(bgAudio);
+
+  function setBtn(isPlaying){
+    if(musicBtn) musicBtn.textContent = isPlaying ? '⏸️ Pause Music' : '🎵 Play Music';
+  }
+  const saved = localStorage.getItem(MUSIC_KEY) === '1';
+  setBtn(saved);
+
+  musicBtn && musicBtn.addEventListener('click', async (e)=>{
+    e.preventDefault();
+    if(bgAudio.paused){
+      try{ await bgAudio.play(); setBtn(true); localStorage.setItem(MUSIC_KEY,'1'); showToast('Music playing — enjoy 🎧'); }catch(err){ setBtn(false); showToast('Playback blocked — click again to allow audio'); }
+    } else { bgAudio.pause(); setBtn(false); localStorage.setItem(MUSIC_KEY,'0'); showToast('Music paused'); }
+  });
+  window.bnMusicControl = { audio:bgAudio, play:()=>bgAudio.play(), pause:()=>bgAudio.pause() };
+})();
+
+/* ================= Toast helper ================= */
+let toastEl;
+function ensureToast(){
+  if(toastEl) return;
+  toastEl = document.createElement('div');
+  toastEl.style.position='fixed'; toastEl.style.right='16px'; toastEl.style.bottom='20px';
+  toastEl.style.padding='10px 14px'; toastEl.style.borderRadius='8px'; toastEl.style.background='rgba(0,0,0,0.75)';
+  toastEl.style.color='white'; toastEl.style.fontSize='13px'; toastEl.style.zIndex='9999'; toastEl.style.display='none';
+  document.body.appendChild(toastEl);
+}
+function showToast(msg, ms=2200){
+  ensureToast();
+  toastEl.textContent = msg; toastEl.style.display = 'block';
+  clearTimeout(toastEl._tm); toastEl._tm = setTimeout(()=> toastEl.style.display = 'none', ms);
+}
+
+/* ================= Render functions ================= */
+function renderBooks(list = null){
+  const arr = Array.isArray(list) ? list : books;
+  booksGrid.innerHTML = '';
+  if(!arr || arr.length === 0){
+    booksGrid.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:#6b7280;padding:40px 0">No books found.</div>'; return;
+  }
+  arr.forEach(book=>{
+    const safeCat = (book.category || '').replace(/\s+/g,'-');
+    const card = document.createElement('div');
+    card.className = 'book-card ' + safeCat;
+    card.dataset.id = book.id;
+    card.innerHTML = `
+      <div style="position:absolute;right:12px;top:12px;z-index:2">
+        <button class="icon-heart" data-id="${book.id}" aria-label="Wishlist">${ readWish().includes(book.id) ? '💖' : '♡' }</button>
+      </div>
+      <div class="book-img"><img src="${escapeHtml(book.image || 'https://via.placeholder.com/200x260?text=No+Image')}" style="width:100%;height:100%;object-fit:cover;border-radius:6px" alt="${escapeHtml(book.title)}"></div>
+      <h3>${escapeHtml(book.title)}</h3>
+      <div class="book-meta">by ${escapeHtml(book.author)} • <span class="category-tag">${escapeHtml(book.category)}</span></div>
+      <div class="price-row">
+        <div style="font-weight:800">${formatCurrency(book.price)}</div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <button class="btn btn-small add-cart">Add</button>
+          <button class="btn btn-small details-btn">Details</button>
+        </div>
+      </div>
+    `;
+    booksGrid.appendChild(card);
+  });
+}
+
+/* admin list render (move up/down/remove) */
+function renderAdminList(){
+  const listEl = document.getElementById('admin-book-list');
+  if(!listEl) return;
+  if(books.length === 0){ listEl.innerHTML = '<div>No books</div>'; return; }
+  listEl.innerHTML = books.map((b,i)=>`
+    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #f3f4f6;padding:8px 0">
+      <div style="flex:1">
+        <strong>${escapeHtml(b.title)}</strong><br><small>${escapeHtml(b.author)}</small>
+      </div>
+      <div style="display:flex;gap:6px;align-items:center">
+        <button class="btn-small admin-up" data-id="${b.id}" data-i="${i}">▲</button>
+        <button class="btn-small admin-down" data-id="${b.id}" data-i="${i}">▼</button>
+        <button class="btn-small admin-remove" data-id="${b.id}">Remove</button>
+      </div>
+    </div>
+  `).join('');
+  // attach handlers
+  listEl.querySelectorAll('.admin-remove').forEach(btn=>{
+    btn.addEventListener('click', e=>{
+      const id = e.currentTarget.dataset.id;
+      books = books.filter(x=>x.id !== id);
+      saveBooksToStorage(books);
+      renderBooks(filterAndSortBooks());
+      renderAdminList();
+      showToast('Book removed');
+    });
+  });
+  listEl.querySelectorAll('.admin-up').forEach(btn=>{
+    btn.addEventListener('click', e=>{
+      const i = Number(e.currentTarget.dataset.i);
+      if(i <= 0) return;
+      [books[i-1], books[i]] = [books[i], books[i-1]];
+      saveBooksToStorage(books);
+      renderBooks(filterAndSortBooks());
+      renderAdminList();
+      scrollToCard(books[i-1].id);
+    });
+  });
+  listEl.querySelectorAll('.admin-down').forEach(btn=>{
+    btn.addEventListener('click', e=>{
+      const i = Number(e.currentTarget.dataset.i);
+      if(i >= books.length-1) return;
+      [books[i+1], books[i]] = [books[i], books[i+1]];
+      saveBooksToStorage(books);
+      renderBooks(filterAndSortBooks());
+      renderAdminList();
+      scrollToCard(books[i+1].id);
+    });
+  });
+}
+
+/* ================= Filter & Sort logic ================= */
+function filterAndSortBooks(){
+  const q = (searchInput.value || '').trim().toLowerCase();
+  const cat = categorySelect.value;
+  let list = books.filter(b=>{
+    const matchesQ = b.title.toLowerCase().includes(q) || b.author.toLowerCase().includes(q);
+    const matchesCat = (cat === 'all') || (b.category === cat);
+    return matchesQ && matchesCat;
+  });
+  const sort = sortSelect.value;
+  if(sort === 'price-asc') list.sort((a,b)=>a.price - b.price);
+  else if(sort === 'price-desc') list.sort((a,b)=>b.price - a.price);
+  return list;
+}
+
+/* ================= Cart functions ================= */
+function renderCart(){
+  const el = document.getElementById('cart-items');
+  if(!el) return;
+  if(cart.length === 0){ el.innerHTML = 'No items'; document.getElementById('cart-total').textContent = 'Total: ₹0.00'; return; }
+  el.innerHTML = cart.map(ci=>`
+    <div style="padding:6px 0;border-bottom:1px solid #f3f4f6">
+      <strong>${escapeHtml(ci.title)}</strong><br><small>${escapeHtml(ci.author)}</small>
+      <div style="margin-top:6px">${formatCurrency(ci.price)} <button class="btn-small remove-cart" data-id="${ci.id}">Remove</button></div>
+    </div>
+  `).join('');
+  document.querySelectorAll('.remove-cart').forEach(b=>b.addEventListener('click', e=>{
+    const id = e.currentTarget.dataset.id;
+    cart = cart.filter(c=>c.id !== id);
+    saveCart(cart); renderCart(); showToast('Removed from cart');
+  }));
+  const total = cart.reduce((s,c)=>s + (c.price||0),0);
+  document.getElementById('cart-total').textContent = 'Total: ' + formatCurrency(total);
+  saveCart(cart);
+}
+function addToCartById(id){
+  const b = books.find(x=>x.id===id);
+  if(!b) return;
+  cart.push(b); saveCart(cart); renderCart(); showToast(`${b.title} added to cart`);
+}
+
+/* ================= Wishlist functions ================= */
+function toggleWish(id){
+  const arr = readWish();
+  const idx = arr.indexOf(id);
+  if(idx === -1) arr.push(id); else arr.splice(idx,1);
+  saveWish(arr);
+  renderBooks(filterAndSortBooks());
+}
+function renderWishlist(){
+  const arr = readWish();
+  const el = document.getElementById('wishlist-items');
+  if(!arr || arr.length === 0) { el.textContent = 'No items in wishlist'; return; }
+  el.innerHTML = arr.map(id=>{
+    const b = books.find(x=>x.id===id);
+    if(!b) return '';
+    return `<div style="padding:6px 0;border-bottom:1px solid #f3f4f6">
+      <strong>${escapeHtml(b.title)}</strong><br><small>${escapeHtml(b.author)}</small>
+      <div style="margin-top:6px">${formatCurrency(b.price)} <button class="btn-small remove-wish" data-id="${b.id}">Remove</button></div>
+    </div>`;
+  }).join('');
+  document.querySelectorAll('.remove-wish').forEach(btn=>{
+    btn.addEventListener('click', e=>{
+      const id = e.currentTarget.dataset.id;
+      toggleWish(id); renderWishlist();
+    });
+  });
+}
+
+/* ================= Card click delegation ================= */
+booksGrid.addEventListener('click', (e)=>{
+  const card = e.target.closest('.book-card');
+  if(!card) return;
+  const id = card.dataset.id;
+  if(e.target.classList.contains('add-cart')){ addToCartById(id); return; }
+  if(e.target.classList.contains('details-btn')){ openDetails(id); return; }
+  if(e.target.classList.contains('icon-heart')){ toggleWish(id); return; }
+});
+
+/* ================= Details modal (simple) ================= */
+let detailsModal;
+function openDetails(id){
+  const b = books.find(x=>x.id===id);
+  if(!b) return;
+  if(!detailsModal){
+    detailsModal = document.createElement('div');
+    detailsModal.className = 'modal';
+    detailsModal.style.left = '50%'; detailsModal.style.transform = 'translateX(-50%)';
+    detailsModal.style.top = '12%';
+    detailsModal.innerHTML = `
+      <div id="details-content"></div>
+      <div style="text-align:right;margin-top:8px"><button class="btn-small" id="close-details">Close</button></div>
+    `;
+    document.body.appendChild(detailsModal);
+    detailsModal.querySelector('#close-details').addEventListener('click', ()=> detailsModal.classList.remove('show'));
+  }
+  const html = `
+    <div style="display:flex;gap:12px">
+      <div style="width:120px"><img src="${escapeHtml(b.image||'https://via.placeholder.com/120x160?text=No+Image')}" style="width:100%;height:auto;border-radius:6px"></div>
+      <div style="flex:1">
+        <h3 style="margin:0">${escapeHtml(b.title)}</h3>
+        <div style="color:#475569;margin-top:6px">by ${escapeHtml(b.author)}</div>
+        <div style="margin-top:8px;font-weight:800">${formatCurrency(b.price)}</div>
+        <div style="margin-top:8px;color:#334155">${escapeHtml(b.desc || 'No description available.')}</div>
+        <div style="margin-top:10px"><button class="btn btn-primary add-from-details">Add to Cart</button></div>
+      </div>
+    </div>
+  `;
+  detailsModal.querySelector('#details-content').innerHTML = html;
+  detailsModal.classList.add('show');
+  detailsModal.querySelector('.add-from-details').addEventListener('click', ()=>{
+    addToCartById(id);
+    detailsModal.classList.remove('show');
+  });
+}
+
+/* ================= Search / Filter / Sort wiring ================= */
+searchInput.addEventListener('input', ()=> renderBooks(filterAndSortBooks()));
+categorySelect.addEventListener('change', ()=> renderBooks(filterAndSortBooks()));
+sortSelect.addEventListener('change', ()=> renderBooks(filterAndSortBooks()));
+clearFiltersBtn.addEventListener('click', ()=>{
+  searchInput.value=''; categorySelect.value='all'; sortSelect.value='default'; renderBooks(filterAndSortBooks());
+});
+
+/* ================= Header buttons ================= */
+document.getElementById('homeBtn').addEventListener('click', ()=> { window.scrollTo({top:0,behavior:'smooth'}); renderBooks(filterAndSortBooks()); });
+document.getElementById('wishlistBtn').addEventListener('click', ()=> { renderWishlist(); document.getElementById('wishlist-modal').classList.add('show'); });
+document.getElementById('cartBtn').addEventListener('click', ()=> { renderCart(); document.getElementById('cart-modal').classList.add('show'); });
+document.getElementById('adminBtn').addEventListener('click', ()=> { renderAdminList(); document.getElementById('admin-modal').classList.add('show'); });
+
+/* ================= Dark Mode Toggle (fixed placement + logic) ================= */
+(function darkModeInit(){
+  // button is darkModeBtn (in header). We set text and persisted state.
+  if(!darkModeBtn) return;
+  const saved = localStorage.getItem(LS_THEME) === 'dark';
+  if(saved){ document.body.classList.add('dark'); darkModeBtn.textContent = '☀️ Light Mode'; }
+  else { darkModeBtn.textContent = '🌙 Dark Mode'; }
+
+  darkModeBtn.addEventListener('click', ()=>{
+    const isDark = document.body.classList.toggle('dark');
+    darkModeBtn.textContent = isDark ? '☀️ Light Mode' : '🌙 Dark Mode';
+    localStorage.setItem(LS_THEME, isDark ? 'dark' : 'light');
+  });
+})();
+
+/* ================= Hero buttons ================= */
+document.getElementById('hero-browse').addEventListener('click', ()=> {
+  document.getElementById('booksGrid').scrollIntoView({behavior:'smooth',block:'start'});
+});
+document.getElementById('hero-surprise').addEventListener('click', ()=> {
+  const list = filterAndSortBooks();
+  if(!list || list.length===0){ alert('No books available'); return; }
+  const pick = list[Math.floor(Math.random()*list.length)];
+  addToCartById(pick.id);
+  scrollToCard(pick.id);
+});
+
+/* ================= Modal close buttons ================= */
+document.getElementById('close-cart').addEventListener('click', ()=> document.getElementById('cart-modal').classList.remove('show'));
+document.getElementById('close-wishlist').addEventListener('click', ()=> document.getElementById('wishlist-modal').classList.remove('show'));
+document.getElementById('admin-close').addEventListener('click', ()=> document.getElementById('admin-modal').classList.remove('show'));
+
+/* ================= Admin form: add book ================= */
+document.getElementById('admin-form').addEventListener('submit', e=>{
+  e.preventDefault();
+  const title = document.getElementById('book-title').value.trim();
+  const author = document.getElementById('book-author').value.trim();
+  const price = parseFloat(document.getElementById('book-price').value);
+  const image = document.getElementById('book-image').value.trim();
+  const category = document.getElementById('book-category').value || 'Fiction';
+  if(!title || !author || isNaN(price)){ alert('Please enter title, author and price'); return; }
+  const id = 'b'+Date.now();
+  const newBook = { id, title, author, price, category, image: image || '' };
+  books.unshift(newBook);
+  saveBooksToStorage(books);
+  renderBooks(filterAndSortBooks());
+  renderAdminList();
+  document.getElementById('admin-form').reset();
+  showToast('Book added');
+  setTimeout(()=> scrollToCard(id), 200);
+});
+
+/* ================= init ================= */
+window.addEventListener('load', ()=>{
+  setTimeout(()=>{ const s = document.getElementById('splash'); s.style.opacity='0'; s.style.visibility='hidden'; }, 800);
+  renderBooks(filterAndSortBooks());
+  renderCart();
+  renderAdminList();
+});
+</script>
+</body>
+</html>
